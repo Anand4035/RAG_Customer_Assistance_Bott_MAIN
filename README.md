@@ -1,102 +1,140 @@
-RAG Customer Support Assistant (LangGraph + HITL)
-This project implements a production-style Retrieval-Augmented Generation (RAG) customer support assistant with:
+# RAG Customer Support Assistant | LangGraph + Human-in-the-Loop (HITL)
 
-PDF ingestion pipeline
-Chunking + embedding + ChromaDB vector storage
-LangGraph workflow orchestration
-Intent-based routing
-Human-in-the-Loop (HITL) escalation
-Groq LLM integration for final response generation
-1) Why this project exists
-Customer support teams need fast, context-aware responses, but:
+🚀 **Project Overview**
 
-Static FAQ bots miss document context
-LLM-only bots hallucinate without grounding
-Not every query should be answered automatically
-This system combines retrieval + controlled workflow + escalation policy.
+Developed a production-style Retrieval-Augmented Generation (RAG) Customer Support Assistant that provides context-aware responses using PDF knowledge bases, vector search, LLM integration, and workflow orchestration.
 
-2) Quick start (Windows PowerShell with venv)
-Step 1: Create venv and install packages
-cd d:\Final
-.\scripts\setup_venv.ps1
-Step 2: Configure environment
-Copy-Item .env.example .env
-Edit .env and set:
+The system combines document retrieval with intelligent intent-based routing and Human-in-the-Loop (HITL) escalation to improve response reliability and reduce incorrect or hallucinated answers.
 
-GROQ_API_KEY
-Optional model/tuning settings
-Step 3: Generate sample PDF knowledge base
+## 🛠️ Tech Stack
+
+- **Programming Language:** Python
+- **LLM Integration:** Groq LLM
+- **AI Frameworks:** LangChain, LangGraph
+- **Vector Database:** ChromaDB
+- **Backend:** FastAPI
+- **Frontend:** Streamlit
+- **Document Processing:** PDF ingestion, text chunking, embeddings
+- **Testing:** Pytest
+
+## ✨ Key Features
+
+- **PDF Ingestion Pipeline:** Extracts and processes information from PDF documents.
+- **Text Chunking & Embeddings:** Splits documents into meaningful chunks and generates embeddings.
+- **Vector Storage:** Stores document embeddings in ChromaDB for semantic search.
+- **Retrieval-Augmented Generation:** Retrieves relevant context before generating responses.
+- **Intent-Based Routing:** Identifies user query intent and determines the appropriate workflow.
+- **LangGraph Orchestration:** Manages the AI workflow through structured execution paths.
+- **Human-in-the-Loop (HITL):** Escalates low-confidence queries for human intervention.
+- **Groq LLM Integration:** Generates context-grounded customer support responses.
+- **Streamlit Interface:** Provides an interactive chat interface with PDF upload, ingestion, and debugging information.
+
+## 🔄 System Workflow
+
+1. **Document Ingestion:** Load PDF knowledge-base documents.
+2. **Text Processing:** Extract, split, and chunk document content.
+3. **Embedding Generation:** Convert text chunks into vector embeddings.
+4. **Vector Storage:** Store embeddings in ChromaDB.
+5. **Query Processing:** Accept and process customer questions.
+6. **Context Retrieval:** Retrieve relevant document chunks using semantic search.
+7. **Intent-Based Routing:** Determine whether the query can be answered automatically or requires escalation.
+8. **Response Generation:** Use Groq LLM to generate context-aware answers.
+9. **Human Escalation:** Route low-confidence queries to a human agent through HITL.
+
+## 🏗️ Project Architecture
+
+**Ingestion Pipeline:**
+
+PDF → Text Extraction → Chunking → Embeddings → ChromaDB
+
+**Query Pipeline:**
+
+User Query → Retrieval → Intent Detection → LangGraph Routing
+
+- **Auto Answer:** Retrieved Context → Groq LLM → Final Response
+- **Escalation:** Low Confidence → Human Review → Final Response
+
+## 💻 How to Run the Project
+
+**1. Clone the repository**
+
+```bash
+git clone <your-repository-url>
+cd <project-folder>
+```
+
+**2. Create and activate a virtual environment**
+
+```powershell
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python scripts\generate_sample_kb_pdf.py
-This creates data/customer_support_kb.pdf.
+```
 
-Step 4: Ingest PDF into ChromaDB
+**3. Install dependencies**
+
+```bash
+pip install -r requirements.txt
+```
+
+**4. Configure environment variables**
+
+Copy `.env.example` to `.env` and configure:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+**5. Generate the sample PDF**
+
+```bash
+python scripts/generate_sample_kb_pdf.py
+```
+
+**6. Ingest the PDF into ChromaDB**
+
+```bash
 python app.py ingest --pdf data/customer_support_kb.pdf --reset
-Step 5: Ask one question
+```
+
+**7. Ask a question**
+
+```bash
 python app.py ask "How can I reset my password?"
-Step 6: Interactive chat mode
+```
+
+**8. Start interactive chat**
+
+```bash
 python app.py chat
-If escalation is needed, you will be prompted for a human response.
+```
 
-Step 7: Streamlit web app
+**9. Launch the Streamlit application**
+
+```bash
 streamlit run streamlit_app.py
-Note:
+```
 
-The project includes .streamlit/config.toml with fileWatcherType = "none" to prevent noisy optional torchvision tracebacks from transformers while running Streamlit.
-Web app features:
+## 🧪 Testing & Documentation
 
-Upload or select a PDF and ingest from the sidebar
-Chat-based customer support interface
-Debug details for intent, route, confidence, and sources
-HITL text area for escalation responses
-3) Build required deliverable PDFs
-python scripts\build_pdfs.py
-This generates:
+- Unit testing using Pytest.
+- Implementation validation using `scripts/crosscheck.py`.
+- High-Level Design (HLD) documentation.
+- Low-Level Design (LLD) documentation.
+- Technical documentation.
 
-docs/HLD.pdf
-docs/LLD.pdf
-docs/Technical_Documentation.pdf
-4) Validate implementation
-Run unit tests:
+## 🎯 Key Learning Outcomes
 
-pytest -q
-Run implementation crosscheck:
+- Practical implementation of Retrieval-Augmented Generation.
+- Building multi-step AI workflows using LangGraph.
+- Integrating LLMs into real-world applications.
+- Implementing semantic search with vector databases.
+- Designing Human-in-the-Loop escalation workflows.
+- Developing interactive AI applications using Streamlit.
 
-python scripts\crosscheck.py
-5) Project structure
-.
-|-- app.py
-|-- streamlit_app.py
-|-- .streamlit/
-|   `-- config.toml
-|-- requirements.txt
-|-- .env.example
-|-- src/
-|   `-- rag_support/
-|       |-- config.py
-|       |-- ingest.py
-|       |-- retrieval.py
-|       |-- routing.py
-|       |-- workflow.py
-|       |-- hitl.py
-|       |-- cli.py
-|       |-- prompts.py
-|       `-- schemas.py
-|-- scripts/
-|   |-- setup_venv.ps1
-|   |-- generate_sample_kb_pdf.py
-|   |-- build_pdfs.py
-|   `-- crosscheck.py
-|-- docs/
-|   |-- HLD.md
-|   |-- LLD.md
-|   `-- TECHNICAL_DOCUMENTATION.md
-|-- data/
-|   `-- customer_support_kb.pdf (generated)
-`-- tests/
-    `-- test_routing.py
-6) Runtime behavior summary
-Ingestion: PDF -> chunks -> embeddings -> Chroma collection
-Query: retrieve top-k chunks + score -> detect intent -> decide route
-Route auto_answer: call Groq with grounded prompt
-Route escalate: collect human response (HITL) and return it as final output
+## 💡 Project Impact
+
+This project demonstrates how RAG, workflow orchestration, and human oversight can be combined to build more reliable AI-powered customer support systems.
+
+**GitHub Repository:** <your-repository-link>
+
+#GenerativeAI #RAG #LangGraph #LangChain #HumanInTheLoop #HITL #Groq #ChromaDB #Python #LLM #AIAgents #AIApplicationDevelopment
